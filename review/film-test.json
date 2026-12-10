@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "Clicked the physical disc and blue lever; keyboard also indexes both windows",
+    "Seven pairs wrap to the first",
+    "Return to chapter and resume playhead",
+    "Second disc, video and portrait controls"
+  ],
+  "errors": []
+}

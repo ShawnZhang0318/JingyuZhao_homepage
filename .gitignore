@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.runtime/
+*.blend1
+__pycache__/
+*.log
+
+# Local study copies of third-party references
+reference/video/
+reference/keyframes/
+design/film/user-reference.jpg

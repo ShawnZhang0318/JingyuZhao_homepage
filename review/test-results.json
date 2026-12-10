@@ -1,0 +1,48 @@
+{
+  "viewport": "1120 × 660",
+  "checks": [
+    "First load defers all four work scenes and media",
+    "Closed desk uses 3D props with horizontal drag parallax and hidden photographic intro",
+    "Bidirectional scroll",
+    "Cover raycast opens first spread",
+    "River visit restores page, fold and dial",
+    "Two playable test reels, pause and restored playhead",
+    "All 6 spreads, 4 worlds, backwards, contents and close",
+    "390px portrait navigation and world return"
+  ],
+  "errors": [],
+  "logs": [],
+  "samples": {
+    "openBook": {
+      "fps": 60.26,
+      "frames": 103,
+      "elapsedMs": 1709,
+      "pixelRatio": 1,
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "river": {
+      "fps": 60.05,
+      "frames": 103,
+      "elapsedMs": 1715,
+      "pixelRatio": 1,
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "desk": {
+      "fps": 59.76,
+      "frames": 102,
+      "elapsedMs": 1707,
+      "pixelRatio": 1,
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  "load": {
+    "webglReadyMs": 5694,
+    "domMs": 1828,
+    "firstPaint": 912
+  },
+  "assets": {
+    "book.glb": 32868,
+    "projector.glb": 1112156,
+    "studio.glb": 5469096
+  }
+}
