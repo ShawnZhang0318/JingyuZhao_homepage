@@ -2,7 +2,7 @@
 
 这是一个在浏览器中实时渲染的六章立体摄影书原型。主入口为 http://127.0.0.1:4317/ 。直接检查闭合实体书可使用 http://127.0.0.1:4317/#desk 。
 
-线上体验见 [GitHub Pages](https://shawnzhang0318.github.io/BareBranches/)，也可[直接打开胶片观片器](https://shawnzhang0318.github.io/BareBranches/#film)。
+线上体验见 [GitHub Pages](https://shawnzhang0318.github.io/JingyuZhao_homepage/)，也可[直接打开胶片观片器](https://shawnzhang0318.github.io/JingyuZhao_homepage/#film)。
 
 ## 运行
 
@@ -51,5 +51,5 @@ python blender/scripts/wood_finish.py
 & 'D:/Develop/blender.exe' -b --factory-startup --python-exit-code 5 --python blender/scripts/build_projector.py
 ```
 
-运行时依赖保存在本项目，作品世界按需加载。浏览器回归使用已安装的 Microsoft Edge。先启动本地服务器，再运行 `npm.cmd test`。生产构建使用 `npm.cmd run build`。GitHub Pages 从 gh-pages 分支根目录提供构建文件。发布时运行 npm run build -- --base /BareBranches/，将 dist 内容与 .nojekyll 一同更新到该分支。第三方参考视频、逐帧截图和参考社交平台截图保留在本机。
+运行时依赖保存在本项目，作品世界按需加载。浏览器回归使用已安装的 Microsoft Edge。先启动本地服务器，再运行 `npm.cmd test`。生产构建使用 `npm.cmd run build`。GitHub Pages 从 gh-pages 分支根目录提供构建文件。发布时运行 npm run build -- --base /JingyuZhao_homepage/，将 dist 内容与 .nojekyll 一同更新到该分支。第三方参考视频、逐帧截图和参考社交平台截图保留在本机。
 
