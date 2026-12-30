@@ -1,0 +1,7 @@
+# 桌后花园
+
+远景素材由内置 imagegen 生成，保存为 `public/textures/garden-roses.png`。花丛贴在桌后的起伏斜坡上。桌面、相机和前景花枝保留独立的三维模型。画面随书页视角移动，远近虚化程度由着色器控制。
+
+## 生成提示词
+
+Photorealistic natural garden photography. Create a very wide 2.7:1 panoramic background plate, a continuous lush flower bed in a sun-drenched romantic summer garden. Viewed at a slight downward angle, a thicket of flowering heirloom rose bushes and white climbing roses in peak bloom fills the entire frame, layers of creamy ivory, soft peach, muted blush pink open garden roses in irregular abundant clusters, dozens of tiny white daisies with golden centers, airy spikes of lilac and pale blue wildflowers scattered in the leaves, fresh and deep forest green foliage. A few slender upright stems, translucent petals, spontaneous natural overlapping flower groups at different distances. Exquisitely luminous warm late afternoon sunlight from upper right, dappled pockets of shade, glowing leaf rims, little round glints of golden bokeh in dark green shadows. Shot like an editorial garden photograph on vintage 50mm film. Flowers medium-small, largest bloom about 5% of frame width. Crisp middle distance with soft deep background. Spread flower clusters across the middle horizontal band from left to right. All the way to every edge there are flowers and foliage. No sky, no horizon, no grass lawn, no buildings, no furniture, no table, no props, no people, no lettering, no borders, no watermark. Natural botanical realism, avoid CGI and pattern repetition.

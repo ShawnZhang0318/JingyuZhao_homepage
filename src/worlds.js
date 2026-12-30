@@ -356,7 +356,41 @@ function gallery(ctx,config,state) {
   pickAt(ctx,art,focus);
   return {update(dt){walk.frame(dt);}};
 }
+// Undertow owns its WebGL state and keyboard shortcuts. Keep it in a separate
+// document, driven by the book's frame loop and clipped by the same page iris.
 async function photo(ctx,config,state) {
+  const surface=document.createElement('iframe');
+  surface.title='摄影手记 · 雨幕';
+  surface.className='rain-surface';
+  surface.inert=true;
+  surface.src=import.meta.env.BASE_URL+'undertow/index.html';
+  let timeout;
+  try {
+    const ready=new Promise((resolve,reject)=>{
+      timeout=setTimeout(()=>reject(new Error('Undertow load timed out')),20000);
+      surface.onload=async()=>{
+        try {
+          const works=config.works.map(work=>({...work,src:new URL(work.src,document.baseURI).href}));
+          resolve(await surface.contentWindow.startUndertow(works,ctx.exitWorld));
+        } catch(error){reject(error);}
+      };
+      ctx.renderer.domElement.after(surface);
+    });
+    const draw=await ready;
+    ctx.controls.remove();
+    return {surface,update:draw,dispose(){surface.remove();}};
+  } catch(error) {
+    surface.remove();
+    if(ctx.signal.aborted)throw error;
+    console.warn('Undertow unavailable',error);
+    return photoGallery(ctx,config,state);
+  } finally {
+    clearTimeout(timeout);
+    surface.onload=null;
+  }
+}
+
+async function photoGallery(ctx,config,state) {
   const {scene,controls}=ctx;interiorLights(scene);
   scene.background=new THREE.Color(0xc8bfaa);
   shell(scene,{floorColor:0xb8a68c,wallColor:0xd2cab8,width:14,depth:10.8,height:4.6});
@@ -377,16 +411,16 @@ async function photo(ctx,config,state) {
   }
   let index=clamp(state.index||0,0,frames.length-1);
   const views=viewpoints(ctx,points[index]);
-  function show(i){index=i;state.index=i;views.go(points[i]);controls.describe(config.works[i].title,config.works[i].medium);}
+  function show(i){index=i;state.index=i;views.go(points[i]);controls.describe(config.works[i].title,`雨幕暂不可用 · ${config.works[i].medium}`);}
   show(index);
   controls.button('上一张',()=>show((index+frames.length-1)%frames.length));
   controls.button('下一张',()=>show((index+1)%frames.length));pickAt(ctx,frames,show);
   return {update(dt){views.frame(dt);}};
 }
 
-export async function createWorld({kind,scene,camera,renderer,ui,content,signal}) {
+export async function createWorld({kind,scene,camera,renderer,ui,content,signal,exitWorld}) {
   const cleanups=[];
-  const ctx={scene,camera,renderer,ui,signal,on(el,type,fn){
+  const ctx={scene,camera,renderer,ui,signal,exitWorld,on(el,type,fn){
     el.addEventListener(type,fn);cleanups.push(()=>el.removeEventListener(type,fn));
   }};
   ctx.controls=panel(ctx);
@@ -403,6 +437,6 @@ export async function createWorld({kind,scene,camera,renderer,ui,content,signal}
     if(!build)throw new Error('Unknown concept scene '+kind);
     running=await build(ctx,config,saved[kind]??={});
     if(signal?.aborted)throw new DOMException('Aborted','AbortError');
-    return {update(dt,time){if(!closed)running.update?.(Math.min(dt,.15),time);},dispose};
+    return {surface:running.surface,update(dt,time){if(!closed)running.update?.(Math.min(dt,.15),time);},dispose};
   } catch(error){dispose();throw error;}
 }

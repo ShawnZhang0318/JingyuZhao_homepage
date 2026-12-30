@@ -1,0 +1,74 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+
+const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-webgl']});
+const url=process.env.REVIEW_URL||'http://127.0.0.1:4317/';
+const out=process.env.REVIEW_DIR||'.runtime/rain-review';
+await mkdir(out,{recursive:true});
+try {
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
+  page.on('response',res=>{if(res.status()>=400)errors.push(res.status()+' '+res.url())});
+  await page.addInitScript(()=>{
+    if(window===top)return;
+    const proto=WebGL2RenderingContext.prototype,draw=proto.drawArraysInstanced;
+    window.rainDraws=0;
+    proto.drawArraysInstanced=function(...args){
+      if(args[3]===2400)window.rainDraws++;
+      return draw.apply(this,args);
+    };
+  });
+  const mode=name=>page.waitForFunction(name=>{
+    const app=window.bareBranches;
+    return app?.mode===name&&!app.busy&&app.chapter===4;
+  },name,{timeout:60000});
+  const rain=page.frameLocator('.rain-surface');
+  const stream=rain.locator('#stream');
+  const draws=()=>stream.evaluate(el=>el.ownerDocument.defaultView.rainDraws);
+  const snap=name=>page.screenshot({path:out+'/'+name+'.jpg',type:'jpeg',quality:90});
+  const button=name=>page.getByRole('button',{name,exact:true});
+  await page.goto(url+'#photo');await mode('world');
+  const history=await page.evaluate(()=>window.history.length);
+  await page.waitForTimeout(2400);assert(await draws()>0);await snap('rain-mobile');
+  const session=await page.context().newCDPSession(page);
+  const touch=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const pinch=r=>[ {x:195-r,y:415,id:0},{x:195+r,y:415,id:1} ];
+  await touch('touchStart',pinch(12));
+  await touch('touchMove',pinch(135));await touch('touchEnd',[]);
+  await page.waitForTimeout(950);
+  assert(await rain.locator('#meter').evaluate(el=>Number(el.style.getPropertyValue('--z'))>.2));
+  await snap('rain-mobile-zoom');
+  await page.touchscreen.tap(190,415);
+  assert.match(await rain.locator('#hint').innerText(),/再点这束光/);
+  await touch('touchStart',[{x:198,y:417}]);await touch('touchMove',[{x:200,y:418}]);await touch('touchEnd',[]);
+  await rain.locator('#story.on').waitFor();
+  await page.keyboard.press('ArrowRight');
+  await rain.locator('#story.centered.unfolded').waitFor();
+  const covered=await draws();await page.waitForTimeout(1550);assert.equal(await draws(),covered);
+  assert(await rain.locator('.lightbox').isHidden(),'A tap opening the thread must not also open the lightbox');
+  await snap('rain-mobile-strip');await page.touchscreen.tap(195,400);
+  await rain.locator('.lightbox.on').waitFor();
+  await page.waitForTimeout(600);await snap('rain-mobile-large');
+  await page.touchscreen.tap(195,390);
+  await rain.locator('.lightbox').waitFor({state:'hidden'});
+  await rain.getByRole('button',{name:'返回雨幕'}).tap();
+  await rain.locator('#story').waitFor({state:'hidden'});
+  assert(await draws()>covered);assert.equal(await page.evaluate(()=>window.history.length),history);
+  await button('返回书页').tap();await mode('book');assert.equal(page.frames().length,1);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await button('进入作品').tap();await mode('world');
+  await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
+  await rain.locator('#story.unfolded').waitFor();
+  await page.keyboard.press('Escape');await rain.locator('#story').waitFor({state:'hidden'});
+  await page.keyboard.press('Escape');await mode('book');assert.equal(page.frames().length,1);
+  await page.route('**/undertow/index.html',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Unavailable</title>'}));
+  await button('进入作品').tap();await mode('world');
+  assert.equal(page.frames().length,1);await button('下一张').tap();
+  assert.match(await page.locator('.world-caption').innerText(),/雨幕暂不可用/);
+  await button('返回书页').tap();await mode('book');
+  assert.deepEqual(errors,[]);
+  console.log('Passed 390px pinch, jittered tap, early switch, render suspension, lightbox, return, reduced motion keyboard re-entry and fallback.');
+} finally {await browser.close()}
